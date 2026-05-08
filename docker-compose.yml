@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  samba:
+    image: dperson/samba:latest
+    container_name: samba-nas
+    restart: unless-stopped
+    ports:
+      - "139:139"
+      - "445:445"
+    environment:
+      - USERID=1000
+      - GROUPID=1000
+    volumes:
+      - ./files:/share
+    command: |
+      -u "admin;admin123"
+      -s "NAS Drive;/share;yes;no;no;admin"
+      -p
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./files:/srv
+      - ./fb-config:/config
+      - ./fb-database:/database
